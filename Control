@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#8B5CF6',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        danger: '#EF4444'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        .nav-link {
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover {
+            background-color: rgba(79, 70, 229, 0.1);
+            border-left: 4px solid #4F46E5;
+        }
+        .nav-link.active {
+            background-color: rgba(79, 70, 229, 0.15);
+            border-left: 4px solid #4F46E5;
+            color: #4F46E5;
+            font-weight: 600;
+        }
+        .sidebar {
+            transition: transform 0.3s ease;
+        }
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal:not(.hidden) {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .table-row:hover {
+            background-color: #F9FAFB;
+        }
+        .pulse-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-btn" class="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white rounded-lg shadow-md">
+        <i class="fas fa-bars text-gray-600"></i>
+    </button>
+
+    <!-- Side Navigation -->
+    <aside id="sidebar" class="sidebar fixed lg:static top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-40 transform lg:transform-none">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-gray-900">Admin Panel</h1>
+                    <p class="text-xs text-gray-500">Management System</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="p-4 space-y-1">
+            <a href="#dashboard" class="nav-link active flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-chart-line w-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#user-management" class="nav-link flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-users w-5"></i>
+                <span>User Management</span>
+            </a>
+            <a href="#activity-logs" class="nav-link flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-history w-5"></i>
+                <span>Activity Logs</span>
+                <span class="ml-auto bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded-full">2</span>
+            </a>
+            <a href="#content-management" class="nav-link flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-file-alt w-5"></i>
+                <span>Content</span>
+            </a>
+            <a href="#reports" class="nav-link flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-chart-bar w-5"></i>
+                <span>Reports</span>
+            </a>
+            <a href="#notifications" class="nav-link flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-bell w-5"></i>
+                <span>Notifications</span>
+                <span class="ml-auto bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full">3</span>
+            </a>
+            <a href="#settings" class="nav-link flex items-center space-x-3 py-3 px-4 rounded-lg text-gray-700">
+                <i class="fas fa-cog w-5"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                    <span class="text-indigo-700 font-semibold">AD</span>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-gray-900">Admin User</p>
+                    <p class="text-xs text-gray-500">admin@company.com</p>
+                </div>
+                <button class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64">
+        <!-- Top Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <h2 class="text-xl font-semibold text-gray-900" id="page-title">Dashboard</h2>
+                        <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2 pulse-dot"></span>
+                            System Online
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Search Bar -->
+                        <div class="relative hidden md:block">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" placeholder="Search..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 w-64">
+                        </div>
+                        
+                        <!-- Notifications -->
+                        <button class="relative p-2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        
+                        <!-- Add Button -->
+                        <button onclick="openModal('add-user')" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span class="hidden sm:inline">Add New</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="p-4 sm:p-6 lg:p-8">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="space-y-6">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Total Users</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1">1,247</p>
+                            </div>
+                            <div class="bg-blue-50 p-3 rounded-full">
+                                <i class="fas fa-users text-blue-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm text-green-600">
+                            <i class="fas fa-arrow-up mr-1"></i>
+                            <span>12% increase from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Active Sessions</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1">342</p>
+                            </div>
+                            <div class="bg-purple-50 p-3 rounded-full">
+                                <i class="fas fa-desktop text-purple-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm text-gray-500">
+                            <i class="fas fa-clock mr-1"></i>
+                            <span>Updated 2 min ago</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Activity Logs</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1">2,847</p>
+                            </div>
+                            <div class="bg-amber-50 p-3 rounded-full">
+                                <i class="fas fa-history text-amber-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm text-green-600">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <span>All systems operational</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 hover:shadow-lg transition-shadow">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Pending Actions</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1">5</p>
+                            </div>
+                            <div class="bg-emerald-50 p-3 rounded-full">
+                                <i class="fas fa-tasks text-emerald-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm text-amber-600">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            <span>Requires attention</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity from CSV -->
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900">Recent Activity Logs</h3>
+                        <button class="text-sm text-indigo-600 hover:text-indigo-900 font-medium">
+                            <i class="fas fa-download mr-1"></i> Export CSV
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Entity</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Entity ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Log ID</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="activity-table-body">
+                                <!-- Activity logs will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-md p-6 text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">User Management</h3>
+                            <i class="fas fa-users text-2xl opacity-75"></i>
+                        </div>
+                        <p class="text-sm opacity-90 mb-4">Create, update, and manage user accounts with role-based access control.</p>
+                        <button onclick="navigateTo('user-management')" class="px-4 py-2 bg-white text-indigo-600 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium">
+                            Manage Users
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-green-500 to-teal-600 rounded-xl shadow-md p-6 text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">Activity Monitoring</h3>
+                            <i class="fas fa-chart-line text-2xl opacity-75"></i>
+                        </div>
+                        <p class="text-sm opacity-90 mb-4">Track all system activities and generate compliance reports.</p>
+                        <button onclick="navigateTo('activity-logs')" class="px-4 py-2 bg-white text-green-600 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium">
+                            View Logs
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl shadow-md p-6 text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">System Settings</h3>
+                            <i class="fas fa-cog text-2xl opacity-75"></i>
+                        </div>
+                        <p class="text-sm opacity-90 mb-4">Configure system preferences, integrations, and security settings.</p>
+                        <button onclick="navigateTo('settings')" class="px-4 py-2 bg-white text-amber-600 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium">
+                            Configure
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Management Section -->
+            <section id="user-management" class="hidden space-y-6">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">User Management</h3>
+                            <p class="text-sm text-gray-500 mt-1">Manage user accounts and permissions</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" placeholder="Search users..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 w-64">
+                            </div>
+                            <button class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+                                <i class="fas fa-filter"></i>
+                                <span>Filter</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Active</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="table-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <div class="h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                                    <span class="text-indigo-700 font-semibold">JD</span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">John Doe</div>
+                                                <div class="text-sm text-gray-500">john@company.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                            Admin
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            Active
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        2 minutes ago
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                        <button class="text-gray-600 hover:text-gray-900">View</button>
+                                        <button class="text-red-600 hover:text-red-900">Delete</button>
+                                    </td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <div class="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
+                                                    <span class="text-purple-700 font-semibold">JE</span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Jane Editor</div>
+                                                <div class="text-sm text-gray-500">jane@company.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                            Editor
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            Active
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        1 hour ago
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                        <button class="text-gray-600 hover:text-gray-900">View</button>
+                                        <button class="text-red-600 hover:text-red-900">Delete</button>
+                                    </td>
+                                </tr>
+                                <tr class="table-row">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                <div class="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center">
+                                                    <span class="text-amber-700 font-semibold">VU</span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">Viewer User</div>
+                                                <div class="text-sm text-gray-500">viewer@company.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-100 text-amber-800">
+                                            Viewer
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                            Inactive
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        3 days ago
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                        <button class="text-gray-600 hover:text-gray-900">View</button>
+                                        <button class="text-red-600 hover:text-red-900">Delete</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
+                        <div class="text-sm text-gray-700">
+                            Showing <span class="font-medium">3</span> of <span class="font-medium">1,247</span> users
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                Previous
+                            </button>
+                            <button class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Activity Logs Section -->
+            <section id="activity-logs" class="hidden space-y-6">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Activity Logs</h3>
+                            <p class="text-sm text-gray-500 mt-1">Complete audit trail of all system activities</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2">
+                                <i class="fas fa-download"></i>
+                                <span>Export All</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="bg-indigo-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600">Total Logs</p>
+                                <p class="text-2xl font-bold text-indigo-700">2,847</p>
+                            </div>
+                            <div class="bg-green-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600">Today</p>
+                                <p class="text-2xl font-bold text-green-700">127</p>
+                            </div>
+                            <div class="bg-amber-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600">This Week</p>
+                                <p class="text-2xl font-bold text-amber-700">843</p>
+                            </div>
+                            <div class="bg-purple-50 rounded-lg p-4">
+                                <p class="text-sm text-gray-600">This Month</p>
+                                <p class="text-2xl font-bold text-purple-700">2,847</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Module</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Entity</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Entity ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Log ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="activity-logs-body">
+                                <!-- Activity logs will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Content Management Section -->
+            <section id="content-management" class="hidden space-y-6">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Content Management</h3>
+                            <p class="text-sm text-gray-500 mt-1">Manage blog posts, articles, and other content</p>
+                        </div>
+                        <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>New Content</span>
+                        </button>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Published</span>
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </div>
+                                <h4 class="font-semibold text-gray-900 mb-2">Getting Started Guide</h4>
+                                <p class="text-sm text-gray-500 mb-3">Last updated 2 days ago</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <span class="text-indigo-700 text-xs font-semibold">JD</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">John Doe</span>
+                                    </div>
+                                    <button class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded-full">Draft</span>
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </div>
+                                <h4 class="font-semibold text-gray-900 mb-2">API Documentation</h4>
+                                <p class="text-sm text-gray-500 mb-3">Last updated 1 week ago</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center">
+                                            <span class="text-purple-700 text-xs font-semibold">JE</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">Jane Editor</span>
+                                    </div>
+                                    <button class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Published</span>
+                                    <button class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </div>
+                                <h4 class="font-semibold text-gray-900 mb-2">User Management Guide</h4>
+                                <p class="text-sm text-gray-500 mb-3">Last updated 3 days ago</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <span class="text-indigo-700 text-xs font-semibold">JD</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">John Doe</span>
+                                    </div>
+                                    <button class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="hidden space-y-6">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Reports & Analytics</h3>
+                            <p class="text-sm text-gray-500 mt-1">Generate and export detailed reports</p>
+                        </div>
+                        <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center space-x-2">
+                            <i class="fas fa-plus"></i>
+                            <span>New Report</span>
+                        </button>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="flex items-center space-x-3 mb-4">
+                                    <div class="p-3 bg-indigo-100 rounded-lg">
+                                        <i class="fas fa-file-pdf text-indigo-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">User Activity Report</h4>
+                                        <p class="text-sm text-gray-500">PDF Format</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-4">Comprehensive report of all user activities and system interactions.</p>
+                                <button class="w-full px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium">
+                                    <i class="fas fa-download mr-2"></i> Download
+                                </button>
+                            </div>
+                            
+                            <div class="border border-gray-200 rounded-lg p-6">
+                                <div class="flex items-center space-x-3 mb-4">
+                                    <div class="p-3 bg-green-100 rounded-lg">
+                                        <i class="fas fa-file-csv text-green-600 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">Activity Logs Export</h4>
+                                        <p class="text-sm text-gray-500">CSV Format</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-4">Export all activity logs for compliance and auditing purposes.</p>
+                                <button class="w-full px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium">
+                                    <i class="fas fa-download mr-2"></i> Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifications Section -->
+            <section id="notifications" class="hidden space-y-6">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
+                            <p class="text-sm text-gray-500 mt-1">System alerts and updates</p>
+                        </div>
+                        <button class="text-sm text-indigo-600 hover:text-indigo-900 font-medium">
+                            Mark all as read
+                        </button>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-200">
+                        <div class="p-4 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">New user registration requires approval</p>
+                                    <p class="text-sm text-gray-500 mt-1">User "newuser@company.com" registered and needs admin approval.</p>
+                                    <p class="text-xs text-gray-400 mt-2">5 minutes ago</p>
+                                </div>
+                                <button class="text-indigo-600 hover:text-indigo-900 text-sm">Review</button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-2 h-2 bg-amber-500 rounded-full mt-2"></div>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">System backup completed</p>
+                                    <p class="text-sm text-gray-500 mt-1">Daily backup completed successfully. 2.3GB stored.</p>
+                                    <p class="text-xs text-gray-400 mt-2">1 hour ago</p>
+                                </div>
+                                <button class="text-indigo-600 hover:text-indigo-900 text-sm">View</button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 hover:bg-gray-50 transition-colors">
+                            <div class="flex items-start space-x-3">
+                                <div class="flex-shrink-0">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Activity log export ready</p>
+                                    <p class="text-sm text-gray-500 mt-1">Your requested activity log export is ready for download.</p>
+                                    <p class="text-xs text-gray-400 mt-2">3 hours ago</p>
+                                </div>
+                                <button class="text-indigo-600 hover:text-indigo-900 text-sm">Download</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="hidden space-y-6">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">System Settings</h3>
+                        <p class="text-sm text-gray-500 mt-1">Configure system preferences and integrations</p>
+                    </div>
+                    
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="text-sm font-semibold text-gray-900 mb-4">General Settings</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Organization Name</label>
+                                    <input type="text" value="Your Company" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Admin Email</label>
+                                    <input type="email" value="admin@company.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-200 pt-6">
+                            <h4 class="text-sm font-semibold text-gray-900 mb-4">Security Settings</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                                    <div>
+                                        <p class="font-medium text-gray-900">Two-Factor Authentication</p>
+                                        <p class="text-sm text-gray-500">Require 2FA for all admin accounts</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                                    <div>
+                                        <p class="font-medium text-gray-900">Activity Logging</p>
+                                        <p class="text-sm text-gray-500">Track all user actions for compliance</p>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-200 pt-6">
+                            <h4 class="text-sm font-semibold text-gray-900 mb-4">Integrations</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-database text-indigo-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Database Connection</p>
+                                            <p class="text-sm text-gray-500">Connected to primary database</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-green-100 text-green-800 text-xs rounded-full">Active</span>
+                                </div>
+                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-cloud text-purple-600"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-900">Cloud Storage</p>
+                                            <p class="text-sm text-gray-500">AWS S3 bucket configured</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-green-100 text-green-800 text-xs rounded-full">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                            <button class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium">
+                                Cancel
+                            </button>
+                            <button class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium">
+                                Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-gray-900">Add New User</h3>
+                <button onclick="closeModal('add-user')" class="text-gray-400 hover:text-gray-500">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="John Doe">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="john@company.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                    <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <option>Admin</option>
+                        <option>Editor</option>
+                        <option>Viewer</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="closeModal('add-user')" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button onclick="closeModal('add-user')" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700">
+                    Add User
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Activity log data from CSV
+        const activityLogs = [
+            {
+                activity: "contact created",
+                entityactivitylog_id: "19341000000002101",
+                module: "contact",
+                entity: "contacts",
+                entity_id: "19341000000002061",
+                activity_info: "",
+                created_time: "2026-01-12 10:27:18.467"
+            },
+            {
+                activity: "profile image added",
+                entityactivitylog_id: "19341000000003029",
+                module: "contact",
+                entity: "profileimages",
+                entity_id: "19341000000003017",
+                activity_info: "",
+                created_time: "2026-01-12 10:27:20.657"
+            }
+        ];
+
+        // Navigation handling
+        function navigateTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('main section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show target section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'user-management': 'User Management',
+                'activity-logs': 'Activity Logs',
+                'content-management': 'Content Management',
+                'reports': 'Reports & Analytics',
+                'notifications': 'Notifications',
+                'settings': 'Settings'
+            };
+            document.getElementById('page-title').textContent = titles[sectionId] || 'Dashboard';
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${sectionId}`) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Close mobile menu
+            document.getElementById('sidebar').classList.add('hidden');
+        }
+
+        // Populate activity logs table
+        function populateActivityLogs() {
+            const tableBody = document.getElementById('activity-table-body');
+            const logsBody = document.getElementById('activity-logs-body');
+            
+            const rows = activityLogs.map(log => `
+                <tr class="table-row">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${log.created_time}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="text-sm font-medium text-gray-900">${log.activity}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                            ${log.module}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${log.entity}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${log.entity_id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${log.entityactivitylog_id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button class="text-indigo-600 hover:text-indigo-900 mr-3">View</button>
+                        <button class="text-gray-600 hover:text-gray-900">Export</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            tableBody.innerHTML = rows;
+            logsBody.innerHTML = rows;
+        }
+
+        // Modal functions
+        function openModal(modalName) {
+            document.getElementById(`${modalName}-modal`).classList.remove('hidden');
+        }
+
+        function closeModal(modalName) {
+            document.getElementById(`${modalName}-modal`).classList.add('hidden');
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('fixed');
+            sidebar.classList.toggle('inset-0');
+            sidebar.classList.toggle('bg-white');
+            sidebar.classList.toggle('z-50');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            populateActivityLogs();
+            
+            // Setup navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('href').substring(1);
+                    navigateTo(sectionId);
+                });
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
